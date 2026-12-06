@@ -1,0 +1,23 @@
+#vscode
+.vscode
+# compile out put
+**/target/
+**/bin/
+**/build/
+# idea
+**/.idea
+**/.openidea
+**/*.iml
+**/.DS_Store
+**/.kotlin
+# gradle
+.gradle/
+
+.codegraph
+.omo
+frontend/node_modules
+dist
+frontend/.vite
+frontend/playwright/.auth/
+frontend/playwright-report
+frontend/test-results

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>草案生命周期 - 交互原型</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--text:#172033;--muted:#718096;--line:#e7ebf2;--blue:#3769d6;--blue-soft:#edf3ff;--green:#16865b;--green-soft:#eaf7f0;--orange:#b66a13;--orange-soft:#fff5e7;--red:#c43d46;--red-soft:#fff0f0;--shadow:0 8px 28px rgba(28,43,73,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);font-size:14px}
+.page{max-width:1120px;margin:30px auto;padding:0 22px 60px}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.crumb{color:var(--muted);font-size:13px}.crumb b{color:#34415a}.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 13px;color:#34415a;cursor:pointer;font-weight:600}
+.header,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.header{padding:23px 26px}.title-row{display:flex;justify-content:space-between;gap:16px}.eyebrow{font-size:12px;color:var(--muted);letter-spacing:.04em}.title{font-size:23px;font-weight:750;margin:5px 0 8px}.sub{color:var(--muted);font-size:13px}.status{background:var(--green-soft);color:var(--green);border-radius:20px;padding:7px 12px;font-weight:700;height:max-content;white-space:nowrap}
+.meta{display:flex;gap:26px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.meta-item span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.meta-item strong{font-size:13px}
+.progress{display:flex;align-items:center;gap:9px;margin-top:22px}.step{display:flex;align-items:center;gap:8px;color:#45536c;font-weight:650;white-space:nowrap}.dot{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:var(--green-soft);color:var(--green);font-size:12px}.step.current .dot{background:var(--blue);color:white;box-shadow:0 0 0 4px var(--blue-soft)}.step.skipped{color:#9aa4b3}.step.skipped .dot{background:#f0f2f6;color:#8792a4}.connector{height:1px;background:#cfe5d9;flex:1;min-width:14px}
+.content{display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:18px;margin-top:18px;align-items:start}.main-panel{padding:21px 23px}.side-panel{padding:20px;position:sticky;top:18px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.panel-title{font-size:17px;font-weight:750}.date-range{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:4px;background:#f1f4f9;padding:4px;border-radius:10px;margin:16px 0 18px;width:max-content}.tab{border:0;background:transparent;padding:8px 13px;border-radius:7px;color:#68758a;cursor:pointer;font-weight:650}.tab.active{background:#fff;color:#254eaa;box-shadow:0 1px 4px #1b2a4417}
+.filters{display:none;gap:7px;flex-wrap:wrap;margin:-7px 0 18px}.filters.show{display:flex}.filter{border:1px solid var(--line);border-radius:18px;padding:5px 10px;background:#fff;color:#647187;font-size:12px;cursor:pointer}.filter.active{border-color:#9db6ef;background:var(--blue-soft);color:#2854b1}
+.timeline{position:relative;padding-left:29px}.timeline:before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:#e7ebf2}.event{position:relative;padding:0 0 23px 13px}.event:last-child{padding-bottom:2px}.event:before{content:"";position:absolute;left:-26px;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #8da5d6;z-index:1}.event.major:before{border-color:var(--blue);background:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}.event.done:before{border-color:var(--green);background:var(--green)}.event.warn:before{border-color:var(--orange);background:var(--orange)}.event-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.event-name{font-size:14px;font-weight:750}.event-time{font-size:12px;color:var(--muted);white-space:nowrap}.event-desc{font-size:13px;color:#66738a;margin-top:5px;line-height:1.55}.event-meta{font-size:12px;color:#8792a4;margin-top:6px}
+.pill{display:inline-flex;align-items:center;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:1px}.pill.green{background:var(--green-soft);color:var(--green)}.pill.blue{background:var(--blue-soft);color:#315dbb}.pill.orange{background:var(--orange-soft);color:var(--orange)}.pill.red{background:var(--red-soft);color:var(--red)}.pill.gray{background:#f0f2f6;color:#69758a}
+.round-card{margin-top:11px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fcfdff}.round-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}.round-summary:hover{background:#f7f9fd}.round-left{display:flex;align-items:center;gap:10px}.round-icon{width:31px;height:31px;border-radius:9px;background:var(--blue-soft);color:#315dbb;display:grid;place-items:center;font-weight:800;font-size:12px}.round-title{font-weight:700}.round-sub{font-size:11px;color:var(--muted);margin-top:3px}.chevron{color:#8390a4;transition:transform .2s}.round-card.open .chevron{transform:rotate(180deg)}.round-detail{display:none;padding:0 14px 14px;border-top:1px solid var(--line)}.round-card.open .round-detail{display:block}.stats{display:flex;gap:24px;flex-wrap:wrap;padding:13px 0}.stat span{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}.stat strong{font-size:13px}.task-head{font-size:12px;font-weight:700;color:#68758a;margin:2px 0 8px}.task{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed #e7ebf2}.task-name{font-weight:650;font-size:13px}.task-time{font-size:11px;color:#8792a4;margin-top:4px}.task-result{white-space:nowrap}
+.side-title{font-size:15px;font-weight:750;margin-bottom:12px}.side-stat{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eef1f5;color:#6d798d;font-size:12px}.side-stat strong{color:#29364e;font-size:13px;text-align:right}.side-note{margin-top:15px;padding:12px;border-radius:10px;background:#f6f8fc;color:#718096;font-size:12px;line-height:1.65}.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;color:#8290a4;font-size:11px}.legend span{display:flex;align-items:center;gap:5px}.legend i{width:7px;height:7px;border-radius:50%;display:inline-block;background:#3769d6}.legend .lg{background:var(--green)}.legend .lo{background:var(--orange)}.empty{padding:30px;text-align:center;color:var(--muted)}
+@media(max-width:800px){.content{grid-template-columns:1fr}.side-panel{position:static}.step{font-size:11px;gap:5px}.dot{width:22px;height:22px}.main-panel{padding:18px 16px}.header{padding:20px}.event-top{display:block}.event-time{margin-top:5px}.title{font-size:20px}}
+@media(max-width:480px){.page{padding:0 12px 35px;margin:18px auto}.meta{gap:15px}.progress{align-items:flex-start;gap:4px}.connector{margin-top:11px}.step{flex-direction:column}.topbar .btn:first-child{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+ <div class="topbar"><div class="crumb">草案管理　/　草案详情　/　<b>生命周期</b></div><div><button class="btn" onclick="window.print()">打印时间线</button></div></div>
+ <section class="header">
+  <div class="title-row"><div><div class="eyebrow">DRAFT LIFECYCLE</div><div class="title">草案生命周期</div><div class="sub">DRAFT-202612001 · 示例单据满足交叉验证条件</div></div><div class="status">✓ 决策完成</div></div>
+  <div class="meta">
+   <div class="meta-item"><span>草案创建人</span><strong>张三</strong></div><div class="meta-item"><span>创建时间</span><strong>2026-12-01 09:00</strong></div><div class="meta-item"><span>最近更新时间</span><strong>2026-12-04 16:00</strong></div><div class="meta-item"><span>生命周期</span><strong>3 天 7 小时</strong></div>
+  </div>
+  <div class="progress" id="progress"></div>
+ </section>
+ <div class="content">
+  <main class="panel main-panel">
+   <div class="panel-head"><div class="panel-title">生命周期时间线</div><div class="date-range">2026-12-01 — 2026-12-04</div></div>
+   <div class="tabs"><button class="tab active" data-mode="business">业务事件</button><button class="tab" data-mode="all">全部事件</button></div>
+   <div class="filters" id="filters">
+    <button class="filter active" data-filter="all">全部类型</button><button class="filter" data-filter="FLOW">流程事件</button><button class="filter" data-filter="ERROR">异常事件</button>
+   </div>
+   <div id="timeline" class="timeline"></div>
+   <div class="legend"><span><i></i>关键节点</span><span><i class="lg"></i>已完成</span><span><i class="lo"></i>需关注</span></div>
+  </main>
+  <aside class="panel side-panel">
+   <div class="side-title">流程摘要</div>
+   <div class="side-stat"><span>当前状态</span><strong style="color:var(--green)">决策完成</strong></div>
+   <div class="side-stat"><span>交叉验证</span><strong>1 轮 · 2 / 2 完成</strong></div>
+   <div class="side-stat"><span>评审</span><strong>1 轮 · 2 / 2 完成</strong></div>
+   <div class="side-stat"><span>决策</span><strong>1 轮 · 2 / 2 完成</strong></div>
+   <div class="side-stat"><span>提交后处理</span><strong>成功 · 8 秒</strong></div>
+   <div class="side-stat"><span>决策结果</span><strong>通过</strong></div>
+   <div class="side-note"><b>阅读提示</b><br>交叉验证、评审和决策均采用轮次 + 任务结构。点击轮次可展开任务详情。提交后处理和自动开始评审作为流程事件展示；“创建任务”“分配人员”等内部步骤不再拆成独立时间线节点。</div>
+   <div class="side-note"><b>条件性阶段</b><br>如果单据不满足交叉验证条件，阶段进度会显示“不适用”，时间线将跳过交叉验证，提交后处理完成后直接自动开始评审。</div>
+  </aside>
+ </div>
+</div>
+<script>
+const crossValidationApplicable = true; // 改为 false 可查看“不适用”场景
+const stages = [
+ {key:'draft',label:'草稿',state:'done'},
+ {key:'cross',label:'交叉验证',state:crossValidationApplicable?'done':'skipped'},
+ {key:'review',label:'评审',state:'done'},
+ {key:'decision',label:'决策',state:'done'},
+ {key:'complete',label:'完成',state:'done'}
+];
+function renderProgress(){
+ const el=document.getElementById('progress');
+ el.innerHTML=stages.map((s,i)=>`${i?'<div class="connector"></div>':''}<div class="step ${s.state==='skipped'?'skipped':''}"><span class="dot">${s.state==='skipped'?'—':'✓'}</span><span>${s.label}${s.state==='skipped'?'（不适用）':''}</span></div>`).join('');
+}
+const businessEvents = [
+ {id:'e1',type:'BUSINESS',kind:'major',date:'2026-12-01 09:00',title:'创建草案',desc:'张三创建了草案。',meta:'操作人：张三'},
+ {id:'e2',type:'BUSINESS',kind:'major',date:'2026-12-01 10:30',title:'提交草案',desc:'张三提交草案。',meta:'操作人：张三'},
+ {id:'p1',type:'FLOW',kind:'done',date:'2026-12-01 10:30',title:'提交后处理',desc:'系统异步执行提交后处理，执行成功。',meta:'开始：10:30:00 · 完成：10:30:08 · 耗时：8 秒 · 触发来源：提交草案'},
+ ...(crossValidationApplicable ? [
+  {id:'cvstart',type:'FLOW',kind:'major',date:'2026-12-01 10:30:09',title:'自动开始交叉验证',desc:'提交后处理完成，系统判断该单据需要交叉验证并启动交叉验证阶段。',meta:'执行方：系统'},
+  {id:'cv1',type:'ROUND',kind:'done',date:'2026-12-01 11:00',title:'第一轮交叉验证',desc:'本轮包含 2 个交叉验证任务，全部任务完成后轮次自动结束。',round:1,start:'2026-12-01 11:00',end:'2026-12-01 16:00',tasks:[
+   {name:'李四',type:'数据一致性验证',start:'12-01 11:00',end:'12-01 14:20',result:'通过'},
+   {name:'王五',type:'业务规则验证',start:'12-01 11:30',end:'12-01 16:00',result:'通过'}]},
+  {id:'cvend',type:'BUSINESS',kind:'done',date:'2026-12-01 16:00',title:'交叉验证完成',desc:'交叉验证阶段全部轮次和任务完成，验证结果通过。',meta:'阶段结果：通过'}
+ ] : []),
+ {id:'autostart',type:'FLOW',kind:'done',date:crossValidationApplicable?'2026-12-01 16:00:01':'2026-12-01 10:30:09',title:'自动开始评审',desc:'系统自动启动评审阶段，并完成本轮评审任务的创建与人员分配。',meta:'执行方：系统 · 关联阶段：评审'},
+ {id:'r1',type:'ROUND',kind:'done',date:'2026-12-02 09:00',title:'第一轮评审',desc:'本轮包含 2 个评审任务，全部任务完成后轮次自动结束。',round:1,start:'2026-12-02 09:00',end:'2026-12-03 15:30',tasks:[
+  {name:'赵六',type:'技术评审',start:'12-02 09:00',end:'12-03 11:00',result:'通过'},
+  {name:'钱七',type:'业务评审',start:'12-02 10:00',end:'12-03 15:30',result:'通过'}]},
+ {id:'reviewdone',type:'BUSINESS',kind:'done',date:'2026-12-03 16:00',title:'评审完成',desc:'评审阶段全部轮次和任务完成，草案通过评审。',meta:'系统自动推进'},
+ {id:'decisionstart',type:'BUSINESS',kind:'major',date:'2026-12-03 16:10',title:'进入决策阶段',desc:'草案进入决策流程。',meta:'阶段：决策'},
+ {id:'d1',type:'DECISION_ROUND',kind:'done',date:'2026-12-03 16:10',title:'第一轮决策',desc:'本轮包含 2 个决策任务，全部任务完成后轮次自动结束。',round:1,start:'2026-12-03 16:10',end:'2026-12-04 16:00',tasks:[
+  {name:'孙八',type:'业务决策',start:'12-03 16:10',end:'12-04 10:00',result:'同意'},
+  {name:'周九',type:'风险决策',start:'12-03 17:00',end:'12-04 16:00',result:'同意'}]},
+ {id:'done',type:'BUSINESS',kind:'done',date:'2026-12-04 16:00',title:'决策完成',desc:'第一轮决策全部任务完成，汇总结论为通过。',meta:'决策结果：通过'}
+];
+const flowEvents = [
+ {id:'f2',type:'FLOW',date:'2026-12-01 10:30:09',title:'交叉验证适用性判定',desc:'系统根据单据条件判定需要执行交叉验证。',meta:'判定结果：适用 · 规则版本：CV-RULE-03'},
+ {id:'f4',type:'ERROR',kind:'warn',date:'2026-12-02 09:02',title:'外部通知发送失败',desc:'邮件通知服务暂时不可用，站内待办已成功发送，不影响评审流程。',meta:'异常级别：一般 · traceId：tr-1202-e31'}
+];
+let mode='business',filter='all';
+const timeline=document.getElementById('timeline');
+function badge(t,c='green'){return `<span class="pill ${c}">${t}</span>`}
+function roundHTML(e){
+ const isDecision=e.type==='DECISION_ROUND', stage=e.id.startsWith('cv')?'交叉验证':(isDecision?'决策':'评审');
+ const taskLabel=stage+'任务';
+ return `<div class="event done" data-type="BUSINESS"><div class="event-top"><div><div class="event-name">${e.title}${badge('已完成')}</div><div class="event-desc">${e.desc}</div></div><div class="event-time">${e.date}</div></div>
+ <div class="round-card" id="card-${e.id}"><div class="round-summary" onclick="toggleRound('${e.id}')"><div class="round-left"><div class="round-icon">R${e.round}</div><div><div class="round-title">第 ${e.round} 轮${stage}任务详情</div><div class="round-sub">${e.tasks.length} 个任务 · ${e.start} 至 ${e.end}</div></div></div><div class="chevron">⌄</div></div>
+ <div class="round-detail"><div class="stats"><div class="stat"><span>轮次开始</span><strong>${e.start}</strong></div><div class="stat"><span>轮次完成</span><strong>${e.end}</strong></div><div class="stat"><span>完成情况</span><strong>${e.tasks.length} / ${e.tasks.length}</strong></div></div><div class="task-head">${taskLabel}</div>
+ ${e.tasks.map(t=>`<div class="task"><div><div class="task-name">${t.name} <span style="font-weight:400;color:#7d899b">· ${t.type}</span></div><div class="task-time">${t.start} — ${t.end}</div></div><div class="task-result">${badge(t.result,'green')}</div></div>`).join('')}
+ </div></div></div>`;
+}
+function eventHTML(e){
+ const cls=e.kind||(e.type==='ERROR'?'warn':'');
+ const b=e.type==='ERROR'?badge('异常','red'):e.type==='FLOW'?badge('流程事件','blue'):'';
+ return `<div class="event ${cls}" data-type="${e.type}"><div class="event-top"><div><div class="event-name">${e.title} ${b}</div><div class="event-desc">${e.desc}</div><div class="event-meta">${e.meta||''}</div></div><div class="event-time">${e.date}</div></div></div>`;
+}
+function render(){
+ let items=mode==='business'?businessEvents:[...businessEvents,...flowEvents].sort((a,b)=>a.date.localeCompare(b.date));
+ if(mode==='all'&&filter!=='all') items=items.filter(e=>filter==='FLOW'?e.type==='FLOW':e.type==='ERROR');
+ timeline.innerHTML=items.length?items.map(e=>(e.type==='ROUND'||e.type==='DECISION_ROUND')?roundHTML(e):eventHTML(e)).join(''):'<div class="empty">没有符合条件的事件</div>';
+}
+function toggleRound(id){document.getElementById('card-'+id).classList.toggle('open')}
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');mode=btn.dataset.mode;document.getElementById('filters').classList.toggle('show',mode==='all');render()}));
+document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));btn.classList.add('active');filter=btn.dataset.filter;render()}));
+renderProgress();render();
+</script>
+</body></html>
